@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0AAD0A">
+<title>Hotel Goal · $495</title>
+<style>
+  :root {
+    --green: #0AAD0A;
+    --green-dark: #088A08;
+    --green-soft: #E8F5E8;
+    --ink: #1A1A1A;
+    --gray: #6B6B6B;
+    --line: #EAEAEA;
+    --bg: #FAFAF7;
+    --red: #D63A2F;
+    --gold: #F5B800;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 18px 120px;
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 22px;
+  }
+  .header .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* Big number card */
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid var(--line);
+  }
+  .card.hero {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color: white;
+    border: none;
+    text-align: center;
+    padding: 28px 20px;
+  }
+  .hero .left-label {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .hero .big-number {
+    font-size: 68px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin: 4px 0 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .sub {
+    font-size: 15px;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+  .hero.done {
+    background: linear-gradient(135deg, #F5B800 0%, #E09F00 100%);
+  }
+
+  /* Progress bar */
+  .bar-wrap {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 100px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 12px rgba(255,255,255,0.5);
+  }
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  /* Earned summary */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .stat .stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .stat .stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat.green .stat-value { color: var(--green); }
+
+  /* Add batch button */
+  .add-btn {
+    width: 100%;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-family: inherit;
+    letter-spacing: -0.01em;
+  }
+  .add-btn:active {
+    transform: scale(0.98);
+    background: #000;
+  }
+  .add-btn .plus {
+    margin-right: 6px;
+    font-weight: 900;
+  }
+
+  /* Batch list */
+  .list-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 8px 4px 10px;
+  }
+  .batch {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .batch-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .batch-amount {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+  .batch-time {
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+  .batch-store {
+    font-size: 14px;
+    color: var(--ink);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--gray);
+    font-size: 22px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .del-btn:active { color: var(--red); }
+  .empty {
+    text-align: center;
+    color: var(--gray);
+    padding: 30px 20px;
+    font-size: 15px;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: flex-end;
+    z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white;
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal h2 {
+    margin: 0 0 18px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    background: white;
+    color: var(--ink);
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  .modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+  }
+  .btn-cancel {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .btn-save {
+    background: var(--green);
+    color: white;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  /* Celebration */
+  .celebrate {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    text-align: center;
+    padding: 20px;
+  }
+  .celebrate.open { display: flex; flex-direction: column; }
+  .celebrate .check {
+    font-size: 80px;
+    margin-bottom: 16px;
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .celebrate h2 {
+    color: white;
+    font-size: 32px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .celebrate p {
+    color: rgba(255,255,255,0.8);
+    font-size: 18px;
+    margin: 0 0 24px;
+  }
+  .celebrate button {
+    background: white;
+    color: var(--ink);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Quick tips footer */
+  .tip {
+    text-align: center;
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="label">Hotel Goal Today</div>
+    <h1>$495 by tonight</h1>
+  </div>
+
+  <!-- Hero card: how much left -->
+  <div class="card hero" id="hero">
+    <div class="left-label">Still to earn</div>
+    <div class="big-number" id="remaining">$495</div>
+    <div class="sub" id="sub-text">Add a batch when you finish one</div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="bar"></div>
+    </div>
+    <div class="stats-row">
+      <span id="pct">0%</span>
+      <span id="goal-text">of $495</span>
+    </div>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="summary">
+    <div class="stat green">
+      <div class="stat-label">Earned</div>
+      <div class="stat-value" id="earned">$0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Batches</div>
+      <div class="stat-value" id="count">0</div>
+    </div>
+  </div>
+
+  <!-- Add button -->
+  <button class="add-btn" onclick="openModal()">
+    <span class="plus">+</span> Add Batch
+  </button>
+
+  <!-- Batch list -->
+  <div class="list-label">Today's Batches</div>
+  <div id="list">
+    <div class="empty" id="empty">No batches yet.<br>Tap + Add Batch when you finish one.</div>
+  </div>
+
+  <div class="tip">
+    Data saves on this phone.<br>
+    Stays here even if you close the page.
+  </div>
+
+</div>
+
+<!-- Add batch modal -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target.id==='modal-bg')closeModal()">
+  <div class="modal">
+    <h2>New Batch</h2>
+    <div class="field">
+      <label for="amount">How much? ($)</label>
+      <input type="number" inputmode="decimal" id="amount" placeholder="0.00" step="0.01">
+    </div>
+    <div class="field">
+      <label for="store">Store (optional)</label>
+      <input type="text" id="store" placeholder="Smith's, Costco...">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-save" onclick="saveBatch()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div class="celebrate" id="celebrate">
+  <div class="check">🎉</div>
+  <h2>You hit $495!</h2>
+  <p>Hotel paid. Go check in.</p>
+  <button onclick="document.getElementById('celebrate').classList.remove('open')">Keep Going</button>
+</div>
+
+<script>
+  const GOAL = 495;
+  const STORAGE_KEY = 'hotel_tracker_batches_v1';
+  const HIT_KEY = 'hotel_tracker_hit_v1';
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save(batches) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(batches));
+  }
+
+  function fmt(n) {
+    return '$' + n.toFixed(2).replace(/\.00$/, '');
+  }
+
+  function timeAgo(ts) {
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + 'h ago';
+    return new Date(ts).toLocaleDateString();
+  }
+
+  function render() {
+    const batches = load();
+    const total = batches.reduce((s, b) => s + b.amount, 0);
+    const remaining = Math.max(0, GOAL - total);
+    const pct = Math.min(100, (total / GOAL) * 100);
+
+    document.getElementById('remaining').textContent = fmt(remaining);
+    document.getElementById('earned').textContent = fmt(total);
+    document.getElementById('count').textContent = batches.length;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('pct').textContent = Math.floor(pct) + '%';
+
+    const hero = document.getElementById('hero');
+    const sub = document.getElementById('sub-text');
+
+    if (total >= GOAL) {
+      hero.classList.add('done');
+      document.getElementById('remaining').textContent = '✓ Done';
+      sub.textContent = 'Hotel paid. You did it.';
+      if (!localStorage.getItem(HIT_KEY)) {
+        localStorage.setItem(HIT_KEY, '1');
+        document.getElementById('celebrate').classList.add('open');
+      }
+    } else {
+      hero.classList.remove('done');
+      const batchesNeeded = Math.ceil(remaining / 25);
+      sub.textContent = `About ${batchesNeeded} more batch${batchesNeeded === 1 ? '' : 'es'} at $25 avg`;
+    }
+
+    const list = document.getElementById('list');
+    if (batches.length === 0) {
+      list.innerHTML = '<div class="empty" id="empty">No batches yet.<br>Tap + Add Batch when you finish one.</div>';
+    } else {
+      list.innerHTML = batches.slice().reverse().map(b => `
+        <div class="batch">
+          <div class="batch-info">
+            <div class="batch-amount">${fmt(b.amount)}</div>
+            ${b.store ? `<div class="batch-store">${escapeHtml(b.store)}</div>` : ''}
+            <div class="batch-time">${timeAgo(b.ts)}</div>
+          </div>
+          <button class="del-btn" onclick="del(${b.id})" aria-label="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function openModal() {
+    document.getElementById('modal-bg').classList.add('open');
+    setTimeout(() => document.getElementById('amount').focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-bg').classList.remove('open');
+    document.getElementById('amount').value = '';
+    document.getElementById('store').value = '';
+  }
+
+  function saveBatch() {
+    const amt = parseFloat(document.getElementById('amount').value);
+    const store = document.getElementById('store').value.trim();
+    if (!amt || amt <= 0) {
+      alert('Enter an amount');
+      return;
+    }
+    const batches = load();
+    batches.push({
+      id: Date.now(),
+      amount: amt,
+      store: store,
+      ts: Date.now()
+    });
+    save(batches);
+    closeModal();
+    render();
+  }
+
+  function del(id) {
+    if (!confirm('Remove this batch?')) return;
+    save(load().filter(b => b.id !== id));
+    render();
+  }
+
+  // Re-render times every minute
+  setInterval(render, 60000);
+  render();
+</script>
+</body>
+</html>
